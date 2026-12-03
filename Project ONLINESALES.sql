@@ -1,6 +1,6 @@
 ﻿/* =====================================================================
    PROJECT E-COMMERCE - PROJECT COMPLETED (IN THE CORRECT ORDER)
-   Same queries as before, only the order changed:
+ 
    1. Create the staging table + load the raw data (SSIS)  2. Find the dirty data
    3. Clean the data (clean table + stored procedure)  4. Insights: MIN / MAX and questions
    ===================================================================== */
