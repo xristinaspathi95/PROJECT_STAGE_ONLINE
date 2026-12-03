@@ -51,13 +51,13 @@ WHERE InVoiceNo IS NULL
 
 
 
----Find empty or whitespace-only invoice numbers.(DE KSERW AN EINAI KATI LATHOS DEN EXW WHITESPACE)
+---Find empty or whitespace-only invoice numbers.
 SELECT * FROM SALESCLEAN
 WHERE INVOICENO = '%%'
 
 
 
----Identify invoice numbers containing leading or trailing spaces.(CLAUDE)
+---Identify invoice numbers containing leading or trailing spaces.
 SELECT INVOICENO FROM SALESCLEAN
 WHERE INVOICENO LIKE ' %' OR INVOICENO LIKE '% '
 
@@ -81,11 +81,10 @@ SELECT STOCKCODE FROM SALESCLEAN
 WHERE STOCKCODE LIKE ' %' OR STOCKCODE LIKE '% '
 
 
----Investigate whether every stock code represents a product.
-----THA TO DOUME MAZI
 
 
-----Exercise 4 — Description Investigation
+
+----— Description Investigation
 ---Write SQL queries to:
 
 
@@ -102,34 +101,34 @@ SELECT DESCRIPTION FROM SALESCLEAN
 WHERE DESCRIPTION LIKE '% ' OR DESCRIPTION LIKE ' %'
 
 
----Find StockCodes associated with multiple descriptions.(KOLLHSA)                        ---(GIA KATHE KWDIKO PSAXNOUME PERIGRAFH(GROUP BY STOCKCODE)
-SELECT COUNT(DISTINCT DESCRIPTION) AS DISTINCT_DESCRIPTIONS, STOCKCODE FROM SALESCLEAN    --POSES DIAFORETIKES PERIGRAFES COUNT(DISTINCT DESCRIPTION)
-GROUP BY STOCKCODE                                                                        --ESTW POLLES>1)
+---Find StockCodes associated with multiple descriptions.(KOLLHSA)                       
+SELECT COUNT(DISTINCT DESCRIPTION) AS DISTINCT_DESCRIPTIONS, STOCKCODE FROM SALESCLEAN   
+GROUP BY STOCKCODE                                                                        
 HAVING COUNT(DISTINCT DESCRIPTION)>1
 ORDER BY DISTINCT_DESCRIPTIONS DESC
 
 
 
 
----Find descriptions associated with multiple StockCodes.                           ---(TO IDIO ME PANW ANTISTROFA)
+---Find descriptions associated with multiple StockCodes.                          
 SELECT COUNT(DISTINCT STOCKCODE) AS DISTINCT_STOCKCODE, DESCRIPTION FROM SALESCLEAN
 GROUP BY DESCRIPTION
 HAVING COUNT(DISTINCT STOCKCODE)>1
 ORDER BY DISTINCT_STOCKCODE DESC
 
 
----Investigate whether different descriptions for the same StockCode represent inconsistencies. ---(AYTA OXI MONH MOY)
+
 
 
 ---Identify missing descriptions.
 SELECT * FROM SALESCLEAN
 WHERE DESCRIPTION IS NULL OR DESCRIPTION = ''
 
----Find descriptions containing extra spaces. ( DE TO HKSERA)
-SELECT '[' +DESCRIPTION + ']' AS DESCRIPTION_VISIBLE --- VRISKEI KENA STHN ARXH H STO TELOS
+---Find descriptions containing extra spaces. 
+SELECT '[' +DESCRIPTION + ']' AS DESCRIPTION_VISIBLE 
 FROM SALESCLEAN                                        
-WHERE DATALENGTH(DESCRIPTION) <> DATALENGTH(TRIM(DESCRIPTION)) --- VRISKEI KENA STH MESH
- OR DESCRIPTION LIKE '% %'                           ---OI AGKYLES STO SELECT DEIXNOUN POY VRISKONTAI TA KENA
+WHERE DATALENGTH(DESCRIPTION) <> DATALENGTH(TRIM(DESCRIPTION)) 
+ OR DESCRIPTION LIKE '% %'                           
 
 
 ---Find NULL quantities.
@@ -140,19 +139,15 @@ WHERE QUANTITY IS NULL
 SELECT QUANTITY FROM SALESCLEAN
 WHERE QUANTITY = 0
 
----Find negative quantities. ---( TA ARNHTIKA EPEIDH EINAI POLLA, EINAI EPISTROFES?)
+---Find negative quantities. 
 SELECT QUANTITY FROM SALESCLEAN
 WHERE QUANTITY <0
 
----Identify values that cannot be converted to INT.
---AS TO KANOUME MAZI GIATI MOU DEIXNEI POLLA POU DE KSERW-
 
 
----Investigate the relationship between negative quantities and cancellation invoices. 
-SELECT * FROM SALESCLEAN
-WHERE QUANTITY<1
----PROSPATHW NA VRW ME TO MATI AN TA ARNHTIKA QUANTITIES EXOUN KAPOIO KOINO XARAKTHRISTIKO(TYPOU AN TO INVOICE KSEKINAEI APO C) ALLA
----DE VLEPW KATI KAI PROTIMW NA TO DOUME MAZI
+
+
+
 
 
 ---Exercise 6 — InvoiceDate Investigation
@@ -171,13 +166,13 @@ AND INVOICEDATE IS NOT NULL
 GROUP BY INVOICEDATE
 
 
----Investigate whether any dates are in the future.(YPARXEI TROPOS NA PROSARMOZETAI GIA KATHE MERA POU PERNAEI SA TO SUBQUERY?)
+---Investigate whether any dates are in the future.
 SELECT * FROM SALESCLEAN
 WHERE INVOICEDATE > '2026.11.10'
 
 
 
----Determine whether the date column has a consistent format. (MAZI)
+
 
 
 ---Exercise 7 — UnitPrice Investigation
@@ -191,7 +186,7 @@ WHERE UNITPRICE IS NULL
 SELECT UNITPRICE FROM SALESCLEAN
 WHERE UNITPRICE = 0 OR UNITPRICE < 0
 
----Identify prices that cannot be converted to DECIMAL. ( TO TRY CAST TO KATALAVAINW ME TO NULL MPERDEYOMAI)
+---Identify prices that cannot be converted to DECIMAL. 
 SELECT * FROM SALESCLEAN
 WHERE TRY_CAST(UNITPRICE AS DECIMAL(10,2)) IS NULL
 AND UNITPRICE IS NOT NULL
@@ -209,7 +204,6 @@ SELECT * FROM SALESCLEAN
 WHERE COUNTRY LIKE '% ' OR COUNTRY LIKE ' %'
 
 
----Identify potential spelling or naming inconsistencies. (MAZI)
 
 
 /* =====================================================================
@@ -346,7 +340,7 @@ SELECT MAX(INVOICEDATE), MIN(INVOICEDATE) FROM SALESCLEAN
 SELECT COUNT(DISTINCT CUSTOMER_ID) AS DISTINCT_CUSTOMERS FROM SALESCLEAN
 
 ---Investigate the number of sales records without a CustomerID.
----(EGW KATALAVA POSES PWLHSEIS EXOUN GINEI SE NULL CUSTOMERID ESY MALLON THES KATI ALLO)
+
 SELECT SUM(UNITPRICE) AS NUMBER_OF_SALES FROM SALESCLEAN
 WHERE CUSTOMER_ID IS NULL
 
@@ -354,7 +348,7 @@ WHERE CUSTOMER_ID IS NULL
 ---List distinct country values.
 SELECT COUNT(DISTINCT COUNTRY) FROM SALESCLEAN
 
----Count transactions by country.(EPIASA TO KATHE INVOICE NO GIA TRANSACTION)
+---Count transactions by country.
 SELECT * FROM SALESCLEAN
 SELECT COUNT(DISTINCT INVOICENO),COUNTRY FROM SALESCLEAN
 GROUP BY COUNTRY
